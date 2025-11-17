@@ -1,0 +1,80 @@
+.data
+    erro_string: 
+        .string "Entrada invalida.\n"
+        
+.text
+    main:
+        jal confere_entrada
+        jal fat
+        j fim_prog    
+    
+    fat:
+        li s1, 2                    # i = 2
+        mv s2, s0                   # copia n para s2
+        
+        li t1, 1
+        ble s2, t1, end_fat         # Se n <= 1, retorna
+
+    while:
+        mul t0, s1, s1              # t0 = i * i
+        bgt t0, s2, confere_resto   # Se i*i > n, verifica resto
+        
+        rem t2, s2, s1              # t2 = s2 % s1
+        bnez t2, incrementa_i       # Se resto != 0, incrementa i
+        
+        # Se resto == 0: imprime i e divide n
+        mv a0, s1
+        li a7, 1
+        ecall
+        
+        # Nova linha após cada fator
+        li a0, 10
+        li a7, 11
+        ecall
+        
+        div s2, s2, s1              # n = n / i
+        j while                     # Volta com o MESMO i (pode dividir várias vezes)
+
+    incrementa_i:
+        addi s1, s1, 1              # i++
+        j while
+
+    confere_resto:
+        li t1, 1
+        ble s2, t1, end_fat         # Se n <= 1, termina
+        
+        # Imprime o primo restante
+        mv a0, s2
+        li a7, 1
+        ecall
+        
+        # Nova linha
+        li a0, 10
+        li a7, 11
+        ecall
+        
+    end_fat:
+        ret
+
+    confere_entrada:
+        li a7, 5                    # Ler inteiro
+        ecall
+        mv s0, a0
+        
+        li t2, 1
+        li t3, 32768
+        
+        ble s0, t2, print_string    # Se n <= 1, erro
+        bge s0, t3, print_string    # Se n >= 32768, erro
+        ret
+        
+    print_string:
+        la a0, erro_string
+        li a7, 4
+        ecall
+        j fim_prog
+    
+    fim_prog:
+        li a0, 0
+        li a7, 93
+        ecall

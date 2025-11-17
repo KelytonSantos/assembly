@@ -1,0 +1,114 @@
+.data
+    input_number: .space 12
+    string_a: .string "numero a: "	# debug
+    string_b: .string "numero b: "	# debug
+    
+.text
+    main:
+        jal le_int		# chama func de le inteiro
+        
+        loop:			# entra no loop
+            jal le_string	# chama func de ler string
+            
+            	
+            la t0, input_number	# carrega o primeiro endereço da string para dentro do t0
+            
+            lb t1, 0(t0)    	# primeiro caractere esta na posit 0 do endereço de t0
+            addi t1, t1, -48 	# desloca de string para inteiro
+            mv a1, t1       	# primeiro número em a1
+                        
+            # Terceiro dígito (Y) - pula "X " 
+            lb t1, 2(t0)    	# terceiro caractere
+            addi t1, t1, -48 	# converte ASCII para número
+            mv a2, t1       	# segundo número em a2
+            #jal printf		# chama func de print string
+            
+            
+            
+            beq a1, a2, print_1
+            j print_2
+                         
+        j fim_programa		# jump direto pro fim do prog
+    
+    after_print:
+    	addi s0, s0, -1
+    	bnez s0, loop
+    	
+    	j fim_programa
+    
+    print_1:
+    	li a0, 1		# carrega 1 em a0
+    	li a7, 1		# serviço de printint
+    	ecall
+    	jal print_barra_n
+	j after_print
+     
+     
+    print_2:
+    	
+    	li a0, 2		# carrega 2 em a0
+    	li a7, 1		# serviço de printint
+    	ecall
+    	jal print_barra_n
+    	j after_print
+    
+    
+    # func de debug
+    printf:
+    	
+    	# logica pra n perder o contexto do return
+    	addi sp, sp, -4 	# libera espaço na pilha pra salvar o registrador
+    	sw ra, 0(sp)
+    	
+        # string a: 
+        la a0, string_a
+        li a7, 4
+        ecall
+        
+        # printa num
+        mv a0, a1		# carrega o endereço de input_number em a0
+        li a7, 1		# serviço de print int
+        ecall			# syscall
+        jal print_barra_n
+        
+        # string b:
+        la a0, string_b
+        li a7, 4
+        ecall
+        
+        #string b:
+        mv a0, a2
+        li a7, 1
+        ecall
+        jal print_barra_n
+        
+        
+        # pegando o da pilha
+        lw ra, 0(sp)
+        addi sp, sp, 4		# libera pilha
+        
+        ret			# return
+
+    print_barra_n:
+    	li a0, 10	# Carrega \n no registrador a0
+	li a7, 11	# Serviço de printCaracter
+	ecall
+	ret
+	
+    le_int:	
+        li a7, 5		# serviço de ler inteiro 
+        ecall            	# syscall
+        mv s0, a0		# move de a0 para s0
+        ret			# return
+    
+    le_string:
+        la a0, input_number	# carrega o endereço de input_number
+        li a7, 8		# serviço de leitura de string
+        li a1, 8		# tamanho maximo da leitura em bytes
+        ecall			# syscall
+        ret			# return
+    
+    fim_programa:
+        li a0, 0		# return 0
+        li a7, 93		# exit
+        ecall			# syscall
